@@ -18,13 +18,13 @@ Urutan di bawah ini adalah contoh, bukan urutan wajib. Lewat **Dokter bicara**, 
 
 1. Pasien menunjuk keluhan.
 2. Dokter bicara atau mengetik. Sistem mengusulkan paling banyak tiga kartu, dan dokter memilih yang paling sesuai.
-3. Pasien menjawab lewat gambar: letak, lama, tingkat, dan rasa sakit, alergi, serta riwayat.
+3. Pasien menjawab lewat gambar: letak, lama, tingkat, dan rasa sakit, alergi, serta riwayat. Kalau dokter menanyakannya, ada juga gambar untuk yang meringankan, keluhan lain, pernah sakit seperti ini, obat yang sedang diminum, pekerjaan, makan dan tidur, serta kehamilan.
 4. Dokter memeriksa setelah pasien mengizinkan, lalu menjelaskan hasil dan rencananya. Keduanya bisa mencoret gambar yang sama.
 5. Cek Paham rencana: pasien memilih rencana yang benar dari tiga pilihan. Letak jawabannya berpindah setiap kali ditanyakan.
 6. Kalau rencananya memuat obat, pasien juga menaruh gambar tablet pada pagi, siang, dan malam. Kalau tidak, tombol **Lanjut** langsung membuka catatan.
 7. Catatan tersusun untuk dokter. Tombol simpan ke rekam medis hanya simulasi.
 
-**Pengingat alergi.** Sebelum halaman obat terbuka, muncul pengingat kalau alergi obat belum ditanyakan, ada, atau tidak diketahui. Dokter tetap bisa melanjutkan. Pengingat ini tidak mencocokkan obat dengan alergi pasien.
+**Pengingat sebelum obat.** Sebelum halaman obat terbuka, muncul pengingat kalau alergi obat belum ditanyakan, ada, atau tidak diketahui, kalau pasien mungkin hamil, atau kalau pasien sedang minum obat lain atau jamu. Dokter tetap bisa melanjutkan. Pengingat ini tidak memeriksa apakah obatnya aman. Kartu hamil hanya muncul kalau dokter menanyakannya.
 
 **Jadwal obat.** Jadwal awalnya satu tablet pada pagi, siang, dan malam. Kalau berbeda, dokter mengubahnya di halaman **Catatan** sebelum pasien melakukan cek obat.
 
@@ -55,7 +55,7 @@ SEPAHAM/
 ├── ai/
 │   ├── pencocok.js        mencocokkan ucapan dokter dengan kartu memakai MiniLM
 │   ├── variasi.json       variasi kalimat untuk tiap kartu
-│   └── kartu.json         daftar 12 kartu: id, pertanyaan, kata kunci
+│   └── kartu.json         daftar 19 kartu: id, pertanyaan, kata kunci
 ├── sumber/                kode asal index.html
 │   ├── bangun.py          merakit ulang index.html
 │   ├── logika.js          alur, kartu, dan jawaban
@@ -66,7 +66,7 @@ SEPAHAM/
 │   ├── fon/               fon Andika
 │   └── isyarat/           GIF isyarat yang tampil di prototipe
 ├── isyarat/               GIF isyarat ukuran penuh
-├── layar/                 gambar sepuluh halaman
+├── layar/                 gambar halaman prototipe
 └── dokumen/               poster dan video simulasi
 ```
 
@@ -103,9 +103,9 @@ Kartu dicari dengan model AI [paraphrase-multilingual-MiniLM-L12-v2](https://hug
 
 Model berukuran sekitar 118 MB dan diunduh dari Hugging Face saat pertama dibuka, jadi perlu internet. Setelah itu model disimpan peramban. Ucapan dicocokkan di perangkat sendiri. Selama model belum siap atau gagal dimuat, prototipe memakai kata kunci.
 
-Untuk menambah variasi, ubah `ai/variasi.json`, lalu muat ulang halaman. Topik dengan `"kartu": null` sudah dikenali, tetapi halamannya belum ada di prototipe: yang meringankan, keluhan lain, pernah sakit seperti ini, obat yang sedang diminum, pekerjaan, makan dan tidur, serta kehamilan.
+Untuk menambah variasi, ubah `ai/variasi.json`, lalu muat ulang halaman. Topik dengan `"kartu": null` dianggap dikenali tetapi belum punya halaman, sehingga layar menampilkan "Belum ada kartunya".
 
-Uji awal memakai 45 pertanyaan yang kartunya tersedia. Kartu yang benar masuk tiga usulan pada 31 pertanyaan, dibandingkan 21 dengan kata kunci. Kalimat ujinya disusun dengan bantuan AI, jadi hasilnya belum mewakili ucapan dokter.
+Uji awal dilakukan saat kartunya masih 12, memakai 45 pertanyaan yang kartunya tersedia. Kartu yang benar masuk tiga usulan pada 31 pertanyaan, dibandingkan 21 dengan kata kunci. Kalimat ujinya disusun dengan bantuan AI, jadi hasilnya belum mewakili ucapan dokter.
 
 AI tidak dipakai untuk diagnosis, dosis, atau menilai pemahaman pasien.
 
