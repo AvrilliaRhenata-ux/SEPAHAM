@@ -21,16 +21,67 @@ Tombol **Bicara** memakai fitur suara ke teks milik peramban. Peramban dapat men
 5. Cek Paham dilakukan dua kali: pasien memilih rencana yang benar, lalu menaruh gambar tablet pada pagi, siang, dan malam.
 6. Catatan tersusun untuk dokter. Tombol simpan ke rekam medis hanya simulasi.
 
-## Isi folder
+## Memasang di laptop
 
-| Folder | Isi |
+Yang dibutuhkan: [Git](https://git-scm.com/downloads), [Python 3](https://www.python.org/downloads/), dan Chrome atau Edge. Tidak ada pustaka lain yang perlu dipasang.
+
+```
+git clone https://github.com/AvrilliaRhenata-ux/SEPAHAM.git
+cd SEPAHAM
+python -m http.server 8000
+```
+
+Lalu buka http://localhost:8000 di peramban. Di Mac atau Linux, tulis `python3`. Tekan Ctrl+C untuk berhenti.
+
+`index.html` juga bisa dibuka dengan klik dua kali, tetapi peramban akan memblokir `ai/pencocok.js`, sehingga yang berjalan hanya kata kunci.
+
+Tanpa Git: klik **Code > Download ZIP** di halaman repo, ekstrak, buka terminal di folder itu, lalu jalankan perintah ketiga.
+
+## Susunan folder
+
+```
+SEPAHAM/
+├── index.html             prototipe yang siap dibuka (hasil rakitan, jangan diubah langsung)
+├── README.md
+├── ai/
+│   ├── pencocok.js        tempat memasang model AI
+│   └── kartu.json         daftar 12 kartu: id, pertanyaan, kata kunci
+├── sumber/                kode asal index.html
+│   ├── bangun.py          merakit ulang index.html
+│   ├── logika.js          alur, kartu, dan jawaban
+│   ├── app.py             susunan halaman
+│   ├── g_lama.py          gambar tokoh dan ikon
+│   ├── jadi.py            menggabungkan semuanya menjadi satu berkas
+│   ├── mesin.js           menampilkan halaman
+│   ├── fon/               fon Andika
+│   └── isyarat/           GIF isyarat yang tampil di prototipe
+├── isyarat/               GIF isyarat ukuran penuh
+├── layar/                 gambar sepuluh halaman
+└── dokumen/               poster dan video simulasi
+```
+
+## Cabang Git
+
+| Cabang | Untuk |
 |---|---|
-| `index.html` | Prototipe yang siap dibuka |
-| `ai/` | Daftar 12 kartu dan tempat memasang model pencocok |
-| `sumber/` | Kode asal tampilan dan logika |
-| `layar/` | Gambar sepuluh halaman |
-| `isyarat/` | Enam contoh isyarat dalam bentuk GIF |
-| `dokumen/` | Poster dan video simulasi |
+| `main` | Versi yang sudah berjalan |
+| `ai-minilm` | Pemasangan model AI. Dibuat oleh yang mengerjakan, lalu digabung ke `main` setelah dicoba |
+
+Mulai mengerjakan AI:
+
+```
+git checkout -b ai-minilm
+```
+
+Setelah mengubah `ai/pencocok.js` dan mencobanya di http://localhost:8000:
+
+```
+git add ai
+git commit -m "Pasang MiniLM"
+git push -u origin ai-minilm
+```
+
+Lalu buka repo di GitHub, klik **Compare & pull request**, dan gabungkan ke `main`.
 
 ## Pencocokan kartu
 
@@ -48,7 +99,7 @@ Kalau model belum dipasang atau gagal dimuat, prototipe kembali memakai kata kun
 Ubah berkas di `sumber/`, lalu jalankan:
 
 ```
-python3 sumber/bangun.py
+python sumber/bangun.py
 ```
 
 Perintah itu menulis ulang `index.html` dan hanya membutuhkan Python 3.
