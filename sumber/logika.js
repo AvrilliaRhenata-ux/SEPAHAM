@@ -1,3 +1,16 @@
+// Aturan kata kunci: kalau ada kata ini, muncul kartu ini. Daftarnya di ai/kartu.json (KATA_KARTU, disisipkan oleh jadi.py).
+// "pasti" memastikan kartunya diusulkan, "mungkin" hanya petunjuk lemah.
+// "minum obat" berarti dua kata berurutan. "obat + gatal" berarti keduanya ada di kalimat, urutannya bebas.
+const KATA_BAKU = { udah: 'sudah', nggak: 'tidak', enggak: 'tidak', gak: 'tidak', ga: 'tidak', tak: 'tidak', ngga: 'tidak', kayak: 'seperti', kaya: 'seperti', gimana: 'bagaimana', dimana: 'di mana', kemana: 'ke mana', gini: 'begini', pas: 'saat', ketika: 'saat', waktu: 'saat', kalo: 'kalau', brp: 'berapa', lagi2: 'terus', aja: 'saja', sama2: 'sama' };
+const rapikanKata = (t) => (t.toLowerCase().match(/[a-z0-9]+/g) || []).flatMap((k) => (Object.hasOwn(KATA_BAKU, k) ? KATA_BAKU[k] : k).split(' '));
+const samaKata = (t, x) => t === x || (x.length > 3 && t.startsWith(x));
+const adaFrasa = (kata, f) => { const p = f.split(' '); return kata.some((_, i) => p.every((x, j) => i + j < kata.length && samaKata(kata[i + j], x))); };
+const adaAturan = (kata, a) => a.split(' + ').every((f) => adaFrasa(kata, f));
+// Aturan yang lebih rinci (lebih banyak kata) menang atas yang umum.
+const cocokKata = (kata) => KATA_KARTU.map((k) => {
+const kena = k.pasti.filter((a) => adaAturan(kata, a)), lemah = k.mungkin.filter((a) => adaAturan(kata, a)).length;
+return { id: k.id, pasti: kena.length > 0, skor: Math.max(0, ...kena.map((a) => a.split(/ \+ | /).length)) * 10 + kena.length * 2 + lemah };
+}).filter((k) => k.skor > 0).sort((a, b) => b.skor - a.skor);
 class Component extends DCLogic {
 kosongan(awal) {
 return { hal: awal, asal: 'mulai', n: 0, bantu: false, balon: false, gawat: false, pilih: -1, aktif: 'tubuh', tanda: null, sejak: 0, sakit: -1, alergi: '', punggung: false, putar: 1,
@@ -60,31 +73,32 @@ ada('obat_lain') && !jwb('obat_lain').includes('Tidak ada') && 'Sedang minum oba
 const keObat = () => !tIngat || s.alergiDicek === tIngat ? ke('obat') : set({ tahan: true });
 const JATAH = s.resep[0] + s.resep[1] + s.resep[2] > 6 ? 9 : 6;
 const KARTU = [
-['tubuh', 'Di mana yang sakit?', { mana: 2, sebelah: 2, letak: 2, bagian: 2, tunjuk: 2 }, !!s.tanda, () => ke('bicara', { aktif: 'tubuh' })],
-['lama', 'Sejak kapan sakitnya?', { kapan: 1, lama: 2, hari: 2, mulai: 2, sejak: 2, minggu: 2 }, s.sejak > 0, () => ke('bicara', { aktif: 'lama' })],
-['sakit', 'Seberapa sakit?', { seberapa: 2, banget: 2, parah: 1, skala: 2, angka: 2, nyeri: 1 }, s.sakit >= 0, () => ke('bicara', { aktif: 'sakit' })],
-['rasa', 'Rasanya seperti apa?', { rasa: 2, seperti: 1, tusuk: 2, ditusuk: 2, melilit: 2, perih: 2 }, s.rasa >= 0, () => ke('rasa', { gr: 'rasa' })],
-['pola', 'Sakitnya terus-menerus?', { terus: 2, hilang: 2, timbul: 2, kambuh: 2, sering: 2, makin: 2 }, s.pola >= 0, () => ke('rasa', { gr: 'pola' })],
-['picu', 'Kapan bertambah sakit?', { tambah: 3, bertambah: 3, makan: 2, gerak: 2, jalan: 2, tidur: 2, berbaring: 2 }, s.picu >= 0, () => ke('rasa', { gr: 'picu' })],
-['ringan', 'Apa yang meringankan?', { ringan: 3, meringankan: 3, memperingan: 3, reda: 3, mendingan: 3, berkurang: 3, enakan: 3 }, ada('ringan'), () => ke('tanya', { topik: 'ringan' })],
-['penyerta', 'Ada keluhan lain?', { lain: 4, selain: 4, disertai: 3, gejala: 2, mual: 3, pusing: 3, sesak: 2 }, ada('penyerta'), () => ke('tanya', { topik: 'penyerta' })],
-['pernah', 'Pernah seperti ini?', { pernah: 2, sebelumnya: 3, begini: 2 }, ada('pernah'), () => ke('tanya', { topik: 'pernah' })],
-['alergi', 'Pernah alergi obat?', { alergi: 4, gatal: 2, bengkak: 2 }, !!s.alergi, () => ke('bicara', { aktif: 'alergi' })],
-['obat_lain', 'Sedang minum obat?', { obat: 2, jamu: 4, konsumsi: 3, resep: 2, vitamin: 3 }, ada('obat_lain'), () => ke('tanya', { topik: 'obat_lain' })],
-['dahulu', 'Punya penyakit lama?', { penyakit: 3, gula: 2, tensi: 2, tinggi: 2, asma: 2, operasi: 2, dirawat: 2, dulu: 2, riwayat: 2 }, s.dahulu.length > 0, () => ke('riwayat', { rw: 'dahulu' })],
-['keluarga', 'Keluarga ada yang sakit sama?', { keluarga: 4, saudara: 3, turunan: 3, serumah: 2 }, s.keluarga.length > 0, () => ke('riwayat', { rw: 'keluarga' })],
-['sosial', 'Bagaimana di rumah?', { rokok: 3, merokok: 3, tinggal: 3, rumah: 2, biaya: 3, jauh: 2, ongkos: 3 }, s.sosial.length > 0, () => ke('riwayat', { rw: 'sosial' })],
-['kerja', 'Apa pekerjaan Anda?', { kerja: 4, pekerjaan: 4, profesi: 4, kantor: 2, sawah: 3, pabrik: 3 }, ada('kerja'), () => ke('tanya', { topik: 'kerja' })],
-['hidup', 'Makan dan tidurnya?', { makannya: 4, tidurnya: 4, nafsu: 4, selera: 3, begadang: 3, nyenyak: 3 }, ada('hidup'), () => ke('tanya', { topik: 'hidup' })],
-['hamil', 'Mungkin sedang hamil?', { hamil: 4, haid: 4, menstruasi: 4, mengandung: 4 }, ada('hamil'), () => ke('tanya', { topik: 'hamil' })],
-['periksa', 'Boleh saya periksa?', { periksa: 4, suhu: 2, cek: 2, napas: 2, mulut: 2, buka: 1 }, Object.keys(s.izin).length > 0, () => ke('periksa')],
-['keluhan', 'Apa yang Anda rasakan?', { keluhan: 3, dirasakan: 3, kenapa: 2, apa: 1 }, s.pilih >= 0, () => ke('mulai')]];
-const kata = s.ucap.toLowerCase().match(/[a-z]+/g) || [];
+['tubuh', 'Di mana yang sakit?', !!s.tanda, () => ke('bicara', { aktif: 'tubuh' })],
+['lama', 'Sejak kapan sakitnya?', s.sejak > 0, () => ke('bicara', { aktif: 'lama' })],
+['sakit', 'Seberapa sakit?', s.sakit >= 0, () => ke('bicara', { aktif: 'sakit' })],
+['rasa', 'Rasanya seperti apa?', s.rasa >= 0, () => ke('rasa', { gr: 'rasa' })],
+['pola', 'Sakitnya terus-menerus?', s.pola >= 0, () => ke('rasa', { gr: 'pola' })],
+['picu', 'Kapan bertambah sakit?', s.picu >= 0, () => ke('rasa', { gr: 'picu' })],
+['ringan', 'Apa yang meringankan?', ada('ringan'), () => ke('tanya', { topik: 'ringan' })],
+['penyerta', 'Ada keluhan lain?', ada('penyerta'), () => ke('tanya', { topik: 'penyerta' })],
+['pernah', 'Pernah seperti ini?', ada('pernah'), () => ke('tanya', { topik: 'pernah' })],
+['alergi', 'Pernah alergi obat?', !!s.alergi, () => ke('bicara', { aktif: 'alergi' })],
+['obat_lain', 'Sedang minum obat?', ada('obat_lain'), () => ke('tanya', { topik: 'obat_lain' })],
+['dahulu', 'Punya penyakit lama?', s.dahulu.length > 0, () => ke('riwayat', { rw: 'dahulu' })],
+['keluarga', 'Keluarga ada yang sakit sama?', s.keluarga.length > 0, () => ke('riwayat', { rw: 'keluarga' })],
+['sosial', 'Bagaimana di rumah?', s.sosial.length > 0, () => ke('riwayat', { rw: 'sosial' })],
+['kerja', 'Apa pekerjaan Anda?', ada('kerja'), () => ke('tanya', { topik: 'kerja' })],
+['hidup', 'Makan dan tidurnya?', ada('hidup'), () => ke('tanya', { topik: 'hidup' })],
+['hamil', 'Mungkin sedang hamil?', ada('hamil'), () => ke('tanya', { topik: 'hamil' })],
+['periksa', 'Boleh saya periksa?', Object.keys(s.izin).length > 0, () => ke('periksa')],
+['keluhan', 'Apa yang Anda rasakan?', s.pilih >= 0, () => ke('mulai')]];
+const kata = rapikanKata(s.ucap), cocok = kata.length ? cocokKata(kata) : [];
 // Kartu hamil tidak diusulkan sendiri. Kartunya muncul kalau dokter menanyakannya.
-let U = kata.length ? KARTU.map((k) => [k, kata.reduce((a, t) => a + Object.keys(k[2]).reduce((m, x) => Math.max(m, t === x || (x.length > 3 && t.startsWith(x)) ? k[2][x] : 0), 0), 0)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).map((x) => x[0]) : KARTU.filter((k) => !k[3] && k[0] !== 'hamil');
+let U = kata.length ? cocok.map((c) => KARTU.find((k) => k[0] === c.id)) : KARTU.filter((k) => !k[2] && k[0] !== 'hamil');
 if (!kata.length && !U.length) U = KARTU.slice();
 this.kartu = KARTU;
-if (kata.length && s.dariAI && s.dariAI.ucapan === s.ucap.trim()) U = s.dariAI.id.map((id) => KARTU.find((k) => k[0] === id)).filter(Boolean);
+// Kata yang pasti didahulukan, lalu sisanya diisi usulan AI.
+if (kata.length && s.dariAI && s.dariAI.ucapan === s.ucap.trim()) U = [...new Set([...cocok.filter((c) => c.pasti).map((c) => c.id), ...s.dariAI.id])].map((id) => KARTU.find((k) => k[0] === id)).filter(Boolean);
 U = U.slice(0, 3);
 const muka = s.bantu ? 'bingung' : s.sakit < 0 ? 'biasa' : s.sakit < 2 ? 'senyum' : s.sakit < 4 ? 'biasa' : s.sakit < 8 ? 'nyeri1' : 'nyeri2';
 const jml = s.z[0] + s.z[1] + s.z[2], salah = s.tahap === 'salah', paham = s.tahap === 'paham';
@@ -131,7 +145,7 @@ tSimpan: ['Data hanya ada di tablet ini.', 'Menyimpan...', 'Tersimpan. Ini simul
 [[5, 'kataHidup'], [6, 'kataHidup'], [7, 'kataKeluarga'], [8, 'kataKeluarga']].forEach(([i, k]) => { out['isy' + i] = { on: s[k] === i, garis: s[k] === i ? 'underline' : 'none', pilih: () => this.setState({ [k]: i }) }; });
 for (const k of ['mulai', 'bicara', 'rasa', 'riwayat', 'tanya', 'gambar', 'periksa', 'jelas', 'obat', 'catatan']) { out['h_' + k] = H === k; out['ke_' + k] = () => ke(k, k === 'jelas' && s.cek === 'salah' ? { cek: '' } : {}); }
 out.ke_obat = keObat;
-for (let i = 0; i < 3; i++) out['u' + i] = { ada: !!U[i], t: U[i] ? U[i][1] : '', pilih: U[i] ? U[i][4] : () => {} };
+for (let i = 0; i < 3; i++) out['u' + i] = { ada: !!U[i], t: U[i] ? U[i][1] : '', pilih: U[i] ? U[i][3] : () => {} };
 for (let i = 0; i < 6; i++) out['k' + i] = { on: s.pilih === i, kls: s.pilih === i || s.bantu ? w : 'diam', pilih: () => set({ pilih: i }) };
 for (const k of ['biasa', 'senyum', 'nyeri1', 'nyeri2', 'bingung']) out['m_' + k] = muka === k;
 for (let d = 14; d < 28; d++) { const on = s.sejak > 0 && d >= s.sejak; out['h' + d] = { on, isi: on ? 1 : 0, tunda: on ? (27 - d) * 0.05 : 0, warna: on ? '#FFFFFF' : '#10161D', pilih: () => this.setState({ aktif: 'lama', sejak: d, bantu: false }) }; }
