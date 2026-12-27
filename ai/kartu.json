@@ -1,0 +1,143 @@
+[
+  {
+    "id": "tubuh",
+    "pertanyaan": "Di mana yang sakit?",
+    "kata_kunci": [
+      "mana",
+      "sebelah",
+      "letak",
+      "bagian",
+      "tunjuk"
+    ]
+  },
+  {
+    "id": "lama",
+    "pertanyaan": "Sejak kapan sakitnya?",
+    "kata_kunci": [
+      "kapan",
+      "lama",
+      "hari",
+      "mulai",
+      "sejak",
+      "minggu"
+    ]
+  },
+  {
+    "id": "sakit",
+    "pertanyaan": "Seberapa sakit?",
+    "kata_kunci": [
+      "seberapa",
+      "banget",
+      "parah",
+      "skala",
+      "angka",
+      "nyeri"
+    ]
+  },
+  {
+    "id": "rasa",
+    "pertanyaan": "Rasanya seperti apa?",
+    "kata_kunci": [
+      "rasa",
+      "seperti",
+      "tusuk",
+      "ditusuk",
+      "melilit",
+      "perih"
+    ]
+  },
+  {
+    "id": "pola",
+    "pertanyaan": "Sakitnya terus-menerus?",
+    "kata_kunci": [
+      "terus",
+      "hilang",
+      "timbul",
+      "kambuh",
+      "sering",
+      "makin"
+    ]
+  },
+  {
+    "id": "picu",
+    "pertanyaan": "Kapan bertambah sakit?",
+    "kata_kunci": [
+      "tambah",
+      "bertambah",
+      "makan",
+      "gerak",
+      "jalan",
+      "tidur",
+      "berbaring"
+    ]
+  },
+  {
+    "id": "alergi",
+    "pertanyaan": "Pernah alergi obat?",
+    "kata_kunci": [
+      "alergi",
+      "gatal",
+      "bengkak"
+    ]
+  },
+  {
+    "id": "dahulu",
+    "pertanyaan": "Punya penyakit lama?",
+    "kata_kunci": [
+      "penyakit",
+      "gula",
+      "tensi",
+      "tinggi",
+      "asma",
+      "operasi",
+      "dirawat",
+      "dulu",
+      "riwayat"
+    ]
+  },
+  {
+    "id": "keluarga",
+    "pertanyaan": "Keluarga ada yang sakit sama?",
+    "kata_kunci": [
+      "keluarga",
+      "saudara",
+      "turunan",
+      "serumah"
+    ]
+  },
+  {
+    "id": "sosial",
+    "pertanyaan": "Bagaimana di rumah?",
+    "kata_kunci": [
+      "rokok",
+      "merokok",
+      "tinggal",
+      "rumah",
+      "biaya",
+      "jauh",
+      "ongkos"
+    ]
+  },
+  {
+    "id": "periksa",
+    "pertanyaan": "Boleh saya periksa?",
+    "kata_kunci": [
+      "periksa",
+      "suhu",
+      "cek",
+      "napas",
+      "mulut",
+      "buka"
+    ]
+  },
+  {
+    "id": "keluhan",
+    "pertanyaan": "Apa yang Anda rasakan?",
+    "kata_kunci": [
+      "keluhan",
+      "dirasakan",
+      "kenapa",
+      "apa"
+    ]
+  }
+]
