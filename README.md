@@ -110,6 +110,6 @@ Animasinya dibuat dengan Gemini, disunting, lalu dibandingkan secara visual deng
 
 ## Tim
 
-Avrillia Rhenata Wijaya, Andini, Ellysa, dan Raditya. Teknologi Kedokteran, Institut Teknologi Sepuluh Nopember.
+Avrillia Rhenata Wijaya, Andini Teknologi Kedokteran, Institut Teknologi Sepuluh Nopember.
 
 Fon: [Andika](https://software.sil.org/andika/) dari SIL, lisensi OFL.
