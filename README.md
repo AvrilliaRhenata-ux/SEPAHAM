@@ -8,7 +8,7 @@ Alat bantu anamnesis bergambar untuk pasien Tuli dan dokter di puskesmas. Satu t
 
 ## Mencoba
 
-Buka `index.html` di Chrome atau Edge dengan layar mendatar. Tidak perlu memasang apa pun. Fon, gambar, dan contoh isyarat sudah ada di dalam berkas itu.
+Buka `index.html` di Chrome atau Edge dengan layar mendatar. Tidak perlu memasang apa pun. Fon, gambar, dan contoh isyarat sudah ada di dalam berkas itu. Dengan cara ini kartu dicari memakai kata kunci. Untuk memakai model AI, ikuti [Memasang di laptop](#memasang-di-laptop).
 
 Tombol **Bicara** memakai fitur suara ke teks milik peramban. Peramban dapat mengirim suara ke layanan pembuatnya, jadi pakai kalimat contoh saja. Kalau tombolnya tidak muncul atau tidak berfungsi, ketik ucapannya.
 
@@ -44,7 +44,8 @@ SEPAHAM/
 ├── index.html             prototipe yang siap dibuka (hasil rakitan, jangan diubah langsung)
 ├── README.md
 ├── ai/
-│   ├── pencocok.js        tempat memasang model AI
+│   ├── pencocok.js        mencocokkan ucapan dokter dengan kartu memakai MiniLM
+│   ├── variasi.json       variasi kalimat untuk tiap kartu
 │   └── kartu.json         daftar 12 kartu: id, pertanyaan, kata kunci
 ├── sumber/                kode asal index.html
 │   ├── bangun.py          merakit ulang index.html
@@ -85,14 +86,20 @@ Lalu buka repo di GitHub, klik **Compare & pull request**, dan gabungkan ke `mai
 
 ## Pencocokan kartu
 
-Saat ini kartu dicari dengan kata kunci. Model AI seperti MiniLM dapat dipasang di `ai/pencocok.js`:
+Kartu dicari dengan model AI [paraphrase-multilingual-MiniLM-L12-v2](https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2), tanpa pelatihan ulang:
 
-1. Suara dokter diubah menjadi teks.
-2. Teks dibandingkan dengan makna 12 kartu di `ai/kartu.json`.
-3. Tiga kartu dengan skor tertinggi diusulkan.
+1. Suara dokter diubah menjadi teks oleh peramban, atau dokter mengetik.
+2. MiniLM membandingkan makna teks itu dengan variasi kalimat di `ai/variasi.json`.
+3. Paling banyak tiga kartu dengan skor tertinggi diusulkan. Kalau skor tertinggi di bawah 0,60, layar menampilkan "Belum ada kartunya".
 4. Dokter memilih kartunya.
 
-Kalau model belum dipasang atau gagal dimuat, prototipe kembali memakai kata kunci. AI tidak dipakai untuk diagnosis, dosis, atau menilai pemahaman pasien.
+Model berukuran sekitar 118 MB dan diunduh dari Hugging Face saat pertama dibuka, jadi perlu internet. Setelah itu model disimpan peramban. Ucapan dicocokkan di perangkat sendiri. Selama model belum siap atau gagal dimuat, prototipe memakai kata kunci.
+
+Untuk menambah variasi, ubah `ai/variasi.json`, lalu muat ulang halaman. Topik dengan `"kartu": null` sudah dikenali, tetapi halamannya belum ada di prototipe: yang meringankan, keluhan lain, pernah sakit seperti ini, obat yang sedang diminum, pekerjaan, makan dan tidur, serta kehamilan.
+
+Uji awal memakai 45 pertanyaan yang kartunya tersedia. Kartu yang benar masuk tiga usulan pada 31 pertanyaan, dibandingkan 21 dengan kata kunci. Kalimat ujinya disusun dengan bantuan AI, jadi hasilnya belum mewakili ucapan dokter.
+
+AI tidak dipakai untuk diagnosis, dosis, atau menilai pemahaman pasien.
 
 ## Mengubah tampilan
 
