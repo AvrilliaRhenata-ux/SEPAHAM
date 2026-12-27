@@ -55,7 +55,7 @@ SEPAHAM/
 ├── ai/
 │   ├── pencocok.js        mencocokkan ucapan dokter dengan kartu memakai MiniLM
 │   ├── variasi.json       variasi kalimat untuk tiap kartu
-│   └── kartu.json         daftar 19 kartu: id, pertanyaan, kata kunci
+│   └── kartu.json         daftar 19 kartu dan aturan kata kuncinya
 ├── sumber/                kode asal index.html
 │   ├── bangun.py          merakit ulang index.html
 │   ├── logika.js          alur, kartu, dan jawaban
@@ -98,7 +98,7 @@ Kartu dicari dengan model AI [paraphrase-multilingual-MiniLM-L12-v2](https://hug
 
 1. Suara dokter diubah menjadi teks oleh peramban, atau dokter mengetik.
 2. MiniLM membandingkan makna teks itu dengan variasi kalimat di `ai/variasi.json`.
-3. Paling banyak tiga kartu dengan skor tertinggi diusulkan. Kalau skor tertinggi di bawah 0,60, layar menampilkan "Belum ada kartunya".
+3. Paling banyak tiga kartu diusulkan. Kartu yang cocok dengan aturan "pasti" didahulukan, lalu sisanya diisi hasil MiniLM. Kalau tidak ada aturan yang cocok dan skor tertinggi MiniLM di bawah 0,60, layar menampilkan "Belum ada kartunya".
 4. Dokter memilih kartunya.
 
 Model berukuran sekitar 118 MB dan diunduh dari Hugging Face saat pertama dibuka, jadi perlu internet. Setelah itu model disimpan peramban. Ucapan dicocokkan di perangkat sendiri. Selama model belum siap atau gagal dimuat, prototipe memakai kata kunci.
@@ -106,6 +106,21 @@ Model berukuran sekitar 118 MB dan diunduh dari Hugging Face saat pertama dibuka
 Untuk menambah variasi, ubah `ai/variasi.json`, lalu muat ulang halaman. Topik dengan `"kartu": null` dianggap dikenali tetapi belum punya halaman, sehingga layar menampilkan "Belum ada kartunya".
 
 Uji awal dilakukan saat kartunya masih 12, memakai 45 pertanyaan yang kartunya tersedia. Kartu yang benar masuk tiga usulan pada 31 pertanyaan, dibandingkan 21 dengan kata kunci. Kalimat ujinya disusun dengan bantuan AI, jadi hasilnya belum mewakili ucapan dokter.
+
+Setelah kartunya menjadi 19 dan aturan kata kunci diperluas, uji memakai 66 pertanyaan. Kartu yang benar masuk tiga usulan pada 62 pertanyaan dengan MiniLM dan kata kunci (sebelumnya 51), dan pada 55 dengan kata kunci saja (sebelumnya 31). Dari 20 kalimat yang bukan pertanyaan anamnesis, 10 tetap memunculkan kartu saat memakai MiniLM (sebelumnya 8). Aturan lalu diperbaiki memakai kalimat uji yang sama, jadi versi terakhir perlu diuji dengan kalimat baru dari dokter.
+
+### Aturan kata kunci
+
+Prinsipnya: kalau ada kata ini, muncul kartu ini. Aturannya ada di `ai/kartu.json`:
+
+| Tulisan | Arti |
+|---|---|
+| `"pasti"` | Kalau cocok, kartunya langsung diusulkan |
+| `"mungkin"` | Petunjuk lemah, hanya dipakai kalau MiniLM belum siap atau untuk mengurutkan |
+| `"minum obat"` | Kedua kata harus berurutan |
+| `"obat + gatal"` | Kedua kata harus ada, urutannya bebas |
+
+Kata yang lebih dari tiga huruf juga cocok dengan akhirannya, misalnya `alergi` cocok dengan "alerginya". Aturan yang lebih rinci menang atas yang umum. Setelah mengubah `ai/kartu.json`, jalankan `python sumber/bangun.py`.
 
 AI tidak dipakai untuk diagnosis, dosis, atau menilai pemahaman pasien.
 
