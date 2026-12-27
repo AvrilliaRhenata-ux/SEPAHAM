@@ -2,7 +2,7 @@ class Component extends DCLogic {
 kosongan(awal) {
 return { hal: awal, asal: 'mulai', n: 0, bantu: false, balon: false, gawat: false, pilih: -1, aktif: 'tubuh', tanda: null, sejak: 0, sakit: -1, alergi: '', punggung: false, putar: 1,
 gr: 'rasa', rasa: -1, pola: -1, picu: -1, rw: 'dahulu', dahulu: [], keluarga: [], sosial: [], ucap: '', pesan: '', diam: false, mendengar: false,
-pena: 0, dasar: 0, gores: [], menggores: false, alat: 0, izin: {}, hasilAlat: {}, hasil: '', plan: [0, 1], cek: '', cekUlang: 0, z: [0, 0, 0], tahap: 'taruh', obatUlang: 0, resep: [1, 1, 1], simpan: 0, kata: 0, dariAI: null, urut: null, tahan: false, alergiDicek: null, topik: 'ringan', jawab: {} };
+pena: 0, dasar: 0, gores: [], menggores: false, alat: 0, izin: {}, hasilAlat: {}, hasil: '', plan: [0, 1], cek: '', cekUlang: 0, z: [0, 0, 0], tahap: 'taruh', obatUlang: 0, resep: [1, 1, 1], simpan: 0, kata: 0, kataHidup: 5, kataKeluarga: 7, dariAI: null, urut: null, tahan: false, alergiDicek: null, topik: 'ringan', jawab: {} };
 }
 constructor(p) { super(p); this.state = this.kosongan((p && p.awal) || 'mulai'); if (p && p.contoh) Object.assign(this.state, this.contoh(p.awal)); this.dikte = null; }
 contoh(h) { return { pilih: 0, tanda: { x: 150, y: 84, b: false, t: 'Kepala' }, sejak: h === 'alat' ? 0 : 25, sakit: h === 'alat' ? -1 : 4, alergi: h === 'bicara' || h === 'alat' ? '' : 'tidak', rasa: 3, pola: 1, picu: 1, gr: 'rasa', dahulu: ['Darah tinggi'], keluarga: ['Ibu'], sosial: ['Rumah jauh'], dasar: 2, izin: { 1: 'boleh' }, hasilAlat: { 1: 'napas bersih' }, alat: 1, hasil: 'Anda demam. Paru-paru Anda baik.', cek: h === 'catatan' ? 'paham' : '', z: h === 'obat' ? [1, 1, 0] : [0, 0, 0], tahap: h === 'catatan' ? 'paham' : 'taruh', balon: h === 'alat', hal: h === 'alat' ? 'bicara' : h }; }
@@ -95,8 +95,10 @@ tanya: TANYA[s.topik].judul, gambar: 'Gambar bersama', periksa: 'Boleh saya peri
 const lagi = s.bantu || (H === 'obat' && salah) || (H === 'jelas' && s.cek === 'salah');
 const redup = (akt, ada) => akt ? 1 : ada ? 0.75 : 0.4;
 const nama = s.plan.map((i, k) => k ? PLAN[i].toLowerCase() : PLAN[i]).join(' dan ');
+// Klip isyarat makan dan tidur, bapak dan ibu, hanya di halaman yang menanyakannya.
+const klipHidup = H === 'tanya' && s.topik === 'hidup', klipKeluarga = H === 'riwayat' && s.rw === 'keluarga';
 const out = {
-judul: lagi ? 'Mari kita lihat lagi.' : J[H], bantu: lagi, balon: s.balon, darurat: s.gawat, adaVideo: H !== 'gambar' && H !== 'catatan' && H !== 'obat' && H !== 'mulai', adaJudul: H !== 'catatan', adaBantu: H !== 'catatan',
+judul: lagi ? 'Mari kita lihat lagi.' : J[H], bantu: lagi, balon: s.balon, darurat: s.gawat, adaVideo: H !== 'gambar' && H !== 'catatan' && H !== 'obat' && H !== 'mulai' && !klipHidup && !klipKeluarga, klipHidup, klipKeluarga, adaJudul: H !== 'catatan', adaBantu: H !== 'catatan',
 tanya: () => this.setState({ bantu: !s.bantu, balon: false, n: s.n + 1 }), bicara: () => this.setState({ balon: !s.balon, bantu: false }), tutupBalon: () => this.setState({ balon: false }),
 gawat: () => this.setState({ gawat: true }), aman: () => this.setState({ gawat: false }), siap: s.pilih >= 0, keBicara: () => ke('bicara'),
 ucap: s.ucap, ketik: (e) => { clearTimeout(this.jeda); this.setState({ ucap: e.target.value, diam: false }); this.jeda = setTimeout(() => { this.setState({ diam: true }); this.tanyaAI(this.state.ucap.trim()); }, 700); }, adaMik: !!s.mik, tMik: s.mendengar ? 'Berhenti' : 'Bicara', lebarUcap: s.mik ? 540 : 708, takAda: s.diam && kata.length > 0 && !U.length,
@@ -126,6 +128,7 @@ kembali: () => ke(s.asal), baru: () => { this.setState({ ...this.kosongan('mulai
 tSimpan: ['Data hanya ada di tablet ini.', 'Menyimpan...', 'Tersimpan. Ini simulasi, belum tersambung ke rekam medis.'][s.simpan]
 };
 [0, 1, 2, 3, 4].forEach((i) => { out['isy' + i] = { on: s.kata === i, garis: s.kata === i ? 'underline' : 'none', pilih: () => this.setState({ kata: i }) }; });
+[[5, 'kataHidup'], [6, 'kataHidup'], [7, 'kataKeluarga'], [8, 'kataKeluarga']].forEach(([i, k]) => { out['isy' + i] = { on: s[k] === i, garis: s[k] === i ? 'underline' : 'none', pilih: () => this.setState({ [k]: i }) }; });
 for (const k of ['mulai', 'bicara', 'rasa', 'riwayat', 'tanya', 'gambar', 'periksa', 'jelas', 'obat', 'catatan']) { out['h_' + k] = H === k; out['ke_' + k] = () => ke(k, k === 'jelas' && s.cek === 'salah' ? { cek: '' } : {}); }
 out.ke_obat = keObat;
 for (let i = 0; i < 3; i++) out['u' + i] = { ada: !!U[i], t: U[i] ? U[i][1] : '', pilih: U[i] ? U[i][4] : () => {} };
