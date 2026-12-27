@@ -14,12 +14,21 @@ Tombol **Bicara** memakai fitur suara ke teks milik peramban. Peramban dapat men
 
 ## Alur
 
+Urutan di bawah ini adalah contoh, bukan urutan wajib. Lewat **Dokter bicara**, dokter bisa membuka halaman yang diperlukan kapan saja, dan tidak semua pertanyaan harus ditanyakan.
+
 1. Pasien menunjuk keluhan.
 2. Dokter bicara atau mengetik. Sistem mengusulkan paling banyak tiga kartu, dan dokter memilih yang paling sesuai.
 3. Pasien menjawab lewat gambar: letak, lama, tingkat, dan rasa sakit, alergi, serta riwayat.
-4. Dokter memeriksa dan menjelaskan. Keduanya bisa mencoret gambar yang sama.
-5. Cek Paham dilakukan dua kali: pasien memilih rencana yang benar, lalu menaruh gambar tablet pada pagi, siang, dan malam.
-6. Catatan tersusun untuk dokter. Tombol simpan ke rekam medis hanya simulasi.
+4. Dokter memeriksa setelah pasien mengizinkan, lalu menjelaskan hasil dan rencananya. Keduanya bisa mencoret gambar yang sama.
+5. Cek Paham rencana: pasien memilih rencana yang benar dari tiga pilihan. Letak jawabannya berpindah setiap kali ditanyakan.
+6. Kalau rencananya memuat obat, pasien juga menaruh gambar tablet pada pagi, siang, dan malam. Kalau tidak, tombol **Lanjut** langsung membuka catatan.
+7. Catatan tersusun untuk dokter. Tombol simpan ke rekam medis hanya simulasi.
+
+**Pengingat alergi.** Sebelum halaman obat terbuka, muncul pengingat kalau alergi obat belum ditanyakan, ada, atau tidak diketahui. Dokter tetap bisa melanjutkan. Pengingat ini tidak mencocokkan obat dengan alergi pasien.
+
+**Jadwal obat.** Jadwal awalnya satu tablet pada pagi, siang, dan malam. Kalau berbeda, dokter mengubahnya di halaman **Catatan** sebelum pasien melakukan cek obat.
+
+**Tombol bantuan.** Tombol **Belum mengerti** menandai bahwa pasien perlu dijelaskan lagi. Tombol **Gawat** di halaman awal menampilkan layar darurat, tetapi tidak menghubungi petugas.
 
 ## Memasang di laptop
 
@@ -63,26 +72,25 @@ SEPAHAM/
 
 ## Cabang Git
 
-| Cabang | Untuk |
-|---|---|
-| `main` | Versi yang sudah berjalan |
-| `ai-minilm` | Pemasangan model AI. Dibuat oleh yang mengerjakan, lalu digabung ke `main` setelah dicoba |
-
-Mulai mengerjakan AI:
+`main` berisi versi yang sudah berjalan. Setiap perubahan dikerjakan di cabang sendiri, dicoba di http://localhost:8000, lalu digabung ke `main`.
 
 ```
-git checkout -b ai-minilm
+git checkout main
+git pull
+git checkout -b nama-perubahan
 ```
 
-Setelah mengubah `ai/pencocok.js` dan mencobanya di http://localhost:8000:
+Setelah selesai dan dicoba:
 
 ```
-git add ai
-git commit -m "Pasang MiniLM"
-git push -u origin ai-minilm
+git add .
+git commit -m "Jelaskan perubahannya"
+git push -u origin nama-perubahan
 ```
 
 Lalu buka repo di GitHub, klik **Compare & pull request**, dan gabungkan ke `main`.
+
+Cabang `ai-minilm` (model AI) dan `perbaiki-cek-paham` (Cek Paham dan pengingat alergi) sudah digabung ke `main`.
 
 ## Pencocokan kartu
 
@@ -117,6 +125,10 @@ Animasinya dibuat dengan Gemini, disunting, lalu dibandingkan secara visual deng
 
 ## Tim
 
-Avrillia Rhenata Wijaya, Andini Teknologi Kedokteran, Institut Teknologi Sepuluh Nopember.
+- Avrillia Rhenata Wijaya, NRP 5049241001
+- Komang Andini Sri Budiani, NRP 5049241023
+
+Program Studi Teknologi Kedokteran<br>
+Institut Teknologi Sepuluh Nopember
 
 Fon: [Andika](https://software.sil.org/andika/) dari SIL, lisensi OFL.
