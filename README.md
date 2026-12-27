@@ -121,7 +121,7 @@ Perintah itu menulis ulang `index.html` dan hanya membutuhkan Python 3.
 
 ## Contoh isyarat BISINDO
 
-Animasinya dibuat dengan Gemini, disunting, lalu dibandingkan secara visual dengan [kamus video Balai Bahasa Provinsi Jawa Timur](https://balaibahasajatim.kemendikdasmen.go.id/video). Gerakan *minum*, *satu*, dan *siang* mirip dengan kamus. Gerakan *pagi*, *malam*, dan *dokter* belum sesuai. Semuanya belum diperiksa teman Tuli, jadi jangan dipakai untuk belajar atau pelayanan.
+Animasinya dibuat dengan Gemini, disunting, lalu dibandingkan secara visual dengan [kamus video Balai Bahasa Provinsi Jawa Timur](https://balaibahasajatim.kemendikdasmen.go.id/video). Gerakan *minum*, *satu*, *siang*, *makan*, *tidur*, *ibu*, dan *bapak* mirip dengan kamus. Gerakan *pagi*, *malam*, dan *dokter* belum sesuai. Klip *ibu* dibalik kiri-kanan supaya arahnya sama dengan kamus. Semuanya belum diperiksa teman Tuli, jadi jangan dipakai untuk belajar atau pelayanan.
 
 ## Tim
 

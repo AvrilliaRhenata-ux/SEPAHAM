@@ -130,6 +130,11 @@ KATA=lambda k:'top: %dpx; left: %dpx'%([(140,694),(194,694),(140,806),(194,806),
 ISY=BINGKAI+''.join(f'<sc-if value="{{{{ isy{i}.on }}}}"><div>{klip(*k)}</div></sc-if>' for i,k in enumerate(KLIP))+'</div>'
 ISY+='<sc-if value="{{ belumPaham }}"><div style="font-size: 25px; font-weight: 700; color: '+BL+'">'+''.join(f'<button onClick="{{{{ isy{i}.pilih }}}}" aria-pressed="{{{{ isy{i}.on }}}}" aria-label="Isyarat {t.lower()}" style="position: absolute; {KATA(i)}; height: 50px; width: 104px; text-decoration: {{{{ isy{i}.garis }}}}; text-decoration-thickness: 5px; text-underline-offset: 7px">{t}</button>' for i,(t,n,c) in enumerate(KLIP))+'</div></sc-if>'
 pulang+=ISY
+# Halaman yang punya klip sendiri: (nama keadaan, kata, letak tombol). Tombol 5 sampai 8 di logika.js.
+def klip_hal(sya,isi): # isi: (nomor, label, berkas, letak)
+    return f'<sc-if value="{{{{ {sya} }}}}"><div>'+BINGKAI+''.join(f'<sc-if value="{{{{ isy{i}.on }}}}"><div>{klip(t,n,1)}</div></sc-if>' for i,t,n,_ in isi)+'</div><div style="font-size: 25px; font-weight: 700; color: '+BL+'">'+''.join(f'<button onClick="{{{{ isy{i}.pilih }}}}" aria-pressed="{{{{ isy{i}.on }}}}" aria-label="Isyarat {t.lower()}" style="position: absolute; {l}; height: 50px; text-align: left; text-decoration: {{{{ isy{i}.garis }}}}; text-decoration-thickness: 5px; text-underline-offset: 7px">{t}</button>' for i,t,n,l in isi)+'</div></div></sc-if>'
+tanya_+=klip_hal('klipHidup',[(5,'Makan','MAKAN','left: 930px; top: 316px; width: 96px'),(6,'Tidur','TIDUR','left: 1042px; top: 316px; width: 90px')])
+riwayat+=klip_hal('klipKeluarga',[(7,'Bapak','BAPAK','left: 828px; top: 30px; width: 88px'),(8,'Ibu','IBU','left: 828px; top: 82px; width: 88px')])
 mulai+=BINGKAI+klip('Dokter','DOKTER',0).replace('>Contoh kasar, belum','>Dokter. Contoh kasar, belum')+'</div>'
 BADAN='<sc-if value="{{ adaJudul }}">'+J+'</sc-if>'+VID+hal('mulai',mulai)+hal('bicara',bicara)+hal('rasa',rasa)+hal('riwayat',riwayat)+hal('tanya',tanya_)+hal('gambar',gambar)+hal('periksa',periksa)+hal('jelas',jelas)+hal('obat',pulang)+hal('catatan',catatan)+'<sc-if value="{{ adaBantu }}">'+HELP+'</sc-if>'+balon2+dokter('Dokter bicara','bicara')+TAHAN+DARURAT
 CSSX=cssm+'''@keyframes tusuk{0%,100%{transform:translate(0,0)}40%{transform:translate(18px,-22px)}}.tusuk{animation:tusuk .5s ease-in .3s 3}
