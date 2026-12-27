@@ -2,7 +2,7 @@ class Component extends DCLogic {
 kosongan(awal) {
 return { hal: awal, asal: 'mulai', n: 0, bantu: false, balon: false, gawat: false, pilih: -1, aktif: 'tubuh', tanda: null, sejak: 0, sakit: -1, alergi: '', punggung: false, putar: 1,
 gr: 'rasa', rasa: -1, pola: -1, picu: -1, rw: 'dahulu', dahulu: [], keluarga: [], sosial: [], ucap: '', pesan: '', diam: false, mendengar: false,
-pena: 0, dasar: 0, gores: [], menggores: false, alat: 0, izin: {}, hasilAlat: {}, hasil: '', plan: [0, 1], cek: '', cekUlang: 0, z: [0, 0, 0], tahap: 'taruh', obatUlang: 0, resep: [1, 1, 1], simpan: 0, kata: 0, dariAI: null };
+pena: 0, dasar: 0, gores: [], menggores: false, alat: 0, izin: {}, hasilAlat: {}, hasil: '', plan: [0, 1], cek: '', cekUlang: 0, z: [0, 0, 0], tahap: 'taruh', obatUlang: 0, resep: [1, 1, 1], simpan: 0, kata: 0, dariAI: null, urut: null, tahan: false, alergiDicek: null };
 }
 constructor(p) { super(p); this.state = this.kosongan((p && p.awal) || 'mulai'); if (p && p.contoh) Object.assign(this.state, this.contoh(p.awal)); this.dikte = null; }
 contoh(h) { return { pilih: 0, tanda: { x: 150, y: 84, b: false, t: 'Kepala' }, sejak: h === 'alat' ? 0 : 25, sakit: h === 'alat' ? -1 : 4, alergi: h === 'bicara' || h === 'alat' ? '' : 'tidak', rasa: 3, pola: 1, picu: 1, gr: 'rasa', dahulu: ['Darah tinggi'], keluarga: ['Ibu'], sosial: ['Rumah jauh'], dasar: 2, izin: { 1: 'boleh' }, hasilAlat: { 1: 'napas bersih' }, alat: 1, hasil: 'Anda demam. Paru-paru Anda baik.', cek: h === 'catatan' ? 'paham' : '', z: h === 'obat' ? [1, 1, 0] : [0, 0, 0], tahap: h === 'catatan' ? 'paham' : 'taruh', balon: h === 'alat', hal: h === 'alat' ? 'bicara' : h }; }
@@ -23,6 +23,11 @@ const r = new S(); let final = () => {}, status = () => {}; r.lang = 'id-ID';
 r.onresult = (e) => final({ text: e.results[e.results.length - 1][0].transcript }); r.onend = () => status({ state: 'idle' });
 return { onFinal: (f) => { final = f; }, onState: (f) => { status = f; }, start: async () => r.start(), stop: () => r.stop() };
 }
+// Urutan pilihan pada cek rencana. Jawaban benar (1) selalu pindah tempat supaya tidak bisa dihafal.
+acakUrut() {
+const lama = this.state.urut, semua = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].filter((u) => !lama || u.indexOf(1) !== lama.indexOf(1));
+return semua[Math.floor(Math.random() * semua.length)];
+}
 bagian(x, y) {
 const b = this.state.punggung, sisi = (x < 150) !== b ? 'kanan' : 'kiri', t = Math.abs(x - 150) < 26 ? '' : ' ' + sisi;
 if (y < 150) return 'Kepala';
@@ -38,6 +43,9 @@ const s = this.state, w = s.n % 2 ? 'g1' : 'g2', H = s.hal;
 const KEL = ['Demam', 'Batuk', 'Sakit perut', 'Sakit kepala', 'Muntah atau diare', 'Lainnya'], RASA = ['Seperti ditusuk', 'Melilit', 'Perih', 'Tertekan'], POLA = ['Terus-menerus', 'Hilang timbul', 'Makin parah'], PICU = ['Saat makan', 'Saat bergerak', 'Saat berbaring'];
 const DAH = ['Gula', 'Darah tinggi', 'Asma', 'Operasi'], KLG = ['Ayah', 'Ibu', 'Saudara', 'Anak'], SOS = ['Tinggal sendiri', 'Merokok', 'Sulit biaya', 'Rumah jauh'], ALAT = ['Suhu', 'Napas', 'Perut', 'Mulut'], PLAN = ['Minum obat', 'Istirahat', 'Banyak minum', 'Periksa darah', 'Ke rumah sakit'], WKT = ['pagi', 'siang', 'malam'];
 const set = (o) => this.setState({ n: s.n + 1, bantu: false, balon: false, ...o }), ke = (h, o) => set({ hal: h, asal: H === 'catatan' ? s.asal : H, ucap: '', ...o });
+// Halaman obat ditahan dulu kalau alergi belum ditanyakan, ada, atau tidak diketahui. Dokter tetap boleh lanjut.
+const keObat = () => s.alergi === 'tidak' || s.alergiDicek === s.alergi ? ke('obat') : set({ tahan: true });
+const JATAH = s.resep[0] + s.resep[1] + s.resep[2] > 6 ? 9 : 6;
 const KARTU = [
 ['tubuh', 'Di mana yang sakit?', { mana: 2, sebelah: 2, letak: 2, bagian: 2, tunjuk: 2 }, !!s.tanda, () => ke('bicara', { aktif: 'tubuh' })],
 ['lama', 'Sejak kapan sakitnya?', { kapan: 1, lama: 2, hari: 2, mulai: 2, sejak: 2, minggu: 2 }, s.sejak > 0, () => ke('bicara', { aktif: 'lama' })],
@@ -88,14 +96,17 @@ mulaiGores: (e) => { const t = this.titik(e); try { e.currentTarget.setPointerCa
 lanjutGores: (e) => { if (!this.state.menggores) return; const g = this.state.gores.slice(), a = g.length - 1; g[a] = { c: g[a].c, d: g[a].d + 'L' + this.titik(e) }; this.setState({ gores: g }); }, akhirGores: () => this.setState({ menggores: false }),
 batalGores: () => this.setState({ gores: s.gores.slice(0, -1) }), hapusGores: () => this.setState({ gores: [], pesan: '' }),
 bolehPeriksa: s.izin[s.alat] === 'boleh', hasilAlat: s.hasilAlat[s.alat] || '', isiHasil: (e) => this.setState({ hasilAlat: { ...s.hasilAlat, [s.alat]: e.target.value } }),
-hasil: s.hasil, isiDiagnosis: (e) => this.setState({ hasil: e.target.value }), susunRencana: !s.cek, cekRencana: s.cek === 'tanya' || s.cek === 'salah', rencanaPaham: s.cek === 'paham', tRencana: nama, tanyaRencana: () => { if (s.plan.length) set({ cek: 'tanya' }); }, keObat: () => ke(s.plan.includes(0) ? 'obat' : 'catatan'),
-salah, paham, belumPaham: !paham, vObat: paham ? 'hidden' : 'visible', bisaCek: s.tahap === 'taruh' && jml > 0, bisaKosong: s.tahap === 'taruh' && jml > 0, sisa: [0, 1, 2, 3, 4, 5].map((i) => ({ o: i < 6 - jml ? 1 : 0.12 })),
+hasil: s.hasil, isiDiagnosis: (e) => this.setState({ hasil: e.target.value }), susunRencana: !s.cek, cekRencana: s.cek === 'tanya' || s.cek === 'salah', rencanaPaham: s.cek === 'paham', tRencana: nama, tanyaRencana: () => { if (s.plan.length) set({ cek: 'tanya', urut: this.acakUrut() }); }, keObat: () => s.plan.includes(0) ? keObat() : ke('catatan'),
+tahan: s.tahan, tanyaDulu: s.tahan && !s.alergi, sudahDitanya: s.tahan && !!s.alergi, tTahan: { ya: 'Pasien punya alergi obat.', tt: 'Pasien tidak tahu punya alergi obat atau tidak.' }[s.alergi] || 'Alergi obat belum ditanyakan.',
+tanyaAlergi: () => ke('bicara', { aktif: 'alergi', tahan: false }), batalObat: () => set({ tahan: false }), tetapObat: () => ke('obat', { tahan: false, alergiDicek: s.alergi }),
+salah, paham, belumPaham: !paham, vObat: paham ? 'hidden' : 'visible', bisaCek: s.tahap === 'taruh' && jml > 0, bisaKosong: s.tahap === 'taruh' && jml > 0, sisa: Array.from({ length: JATAH }, (_, i) => ({ o: i < JATAH - jml ? 1 : 0.12 })), kolomPil: JATAH, lebarPil: JATAH > 6 ? 31 : 46,
 cek: () => { const ok = s.z.every((v, i) => v === s.resep[i]); this.setState({ tahap: ok ? 'paham' : 'salah', obatUlang: s.obatUlang + (ok ? 0 : 1), bantu: false }); }, kosong: () => this.setState({ z: [0, 0, 0], tahap: 'taruh', bantu: false }),
 kembali: () => ke(s.asal), baru: () => { this.setState({ ...this.kosongan('mulai') }); }, simpan: () => { if (s.simpan) return; this.setState({ simpan: 1 }); setTimeout(() => this.setState({ simpan: 2 }), 900); },
 tSimpan: ['Data hanya ada di tablet ini.', 'Menyimpan...', 'Tersimpan. Ini simulasi, belum tersambung ke rekam medis.'][s.simpan]
 };
 [0, 1, 2, 3, 4].forEach((i) => { out['isy' + i] = { on: s.kata === i, garis: s.kata === i ? 'underline' : 'none', pilih: () => this.setState({ kata: i }) }; });
 for (const k of ['mulai', 'bicara', 'rasa', 'riwayat', 'gambar', 'periksa', 'jelas', 'obat', 'catatan']) { out['h_' + k] = H === k; out['ke_' + k] = () => ke(k, k === 'jelas' && s.cek === 'salah' ? { cek: '' } : {}); }
+out.ke_obat = keObat;
 for (let i = 0; i < 3; i++) out['u' + i] = { ada: !!U[i], t: U[i] ? U[i][1] : '', pilih: U[i] ? U[i][4] : () => {} };
 for (let i = 0; i < 6; i++) out['k' + i] = { on: s.pilih === i, kls: s.pilih === i || s.bantu ? w : 'diam', pilih: () => set({ pilih: i }) };
 for (const k of ['biasa', 'senyum', 'nyeri1', 'nyeri2', 'bingung']) out['m_' + k] = muka === k;
@@ -110,10 +121,12 @@ for (let i = 0; i < 4; i++) { out['t' + i] = { on: s.dasar === i, garis: s.dasar
 for (let i = 0; i < 2; i++) out['pen' + i] = { on: s.pena === i, y: s.pena === i ? 694 : 714, pilih: () => this.setState({ pena: i }) };
 for (const k of ['boleh', 'tunggu']) { const on = s.izin[s.alat] === k; out['iz_' + k] = { on, bg: on ? '#0B46C4' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0B46C4', pilih: () => this.setState({ izin: { ...s.izin, [s.alat]: k }, bantu: false }) }; }
 PLAN.forEach((t, i) => { const on = s.plan.includes(i); out['n' + i] = { on, mini: on && s.plan.indexOf(i) < 2, kls: 'diam', pilih: () => this.setState({ plan: on ? s.plan.filter((x) => x !== i) : s.plan.concat(i).sort() }) }; });
-const keliru = () => set({ cek: 'salah', cekUlang: s.cekUlang + 1 });
-out.q0 = { on: false, kls: 'diam', pilih: keliru }; out.q2 = { on: false, kls: 'diam', pilih: keliru }; out.q1 = { pilih: () => set({ cek: 'paham' }) };
-s.z.forEach((v, i) => { out['z' + i] = { pil: Array.from({ length: v }, (_, k) => ({ k })), contoh: lagi && !paham && v === 0 && s.resep[i] > 0, taruh: () => { if (s.tahap === 'taruh' && jml < 6 && v < 3) { const z = s.z.slice(); z[i]++; this.setState({ z, bantu: false }); } } }; });
-s.resep.forEach((v, i) => { out['resep' + i] = { n: v, ganti: () => { const r = s.resep.slice(); r[i] = (v + 1) % 4; this.setState({ resep: r, z: [0, 0, 0], tahap: 'taruh' }); } }; });
+const keliru = () => set({ cek: 'salah', cekUlang: s.cekUlang + 1, urut: this.acakUrut() });
+const urut = s.urut || [0, 1, 2], LEBAR = [210, 290, 230];
+const tempat = (q) => { const i = urut.indexOf(q); return i === 2 ? { x: q === 1 ? 880 : 914, y: 340 } : { x: i ? 386 + LEBAR[urut[0]] : 356, y: q === 2 ? 296 : 250 }; };
+out.q0 = { on: false, kls: 'diam', pilih: keliru, ...tempat(0) }; out.q2 = { on: false, kls: 'diam', pilih: keliru, ...tempat(2) }; out.q1 = { pilih: () => set({ cek: 'paham' }), ...tempat(1) };
+s.z.forEach((v, i) => { out['z' + i] = { pil: Array.from({ length: v }, (_, k) => ({ k })), contoh: lagi && !paham && v === 0 && s.resep[i] > 0, taruh: () => { if (s.tahap === 'taruh' && jml < JATAH && v < 3) { const z = s.z.slice(); z[i]++; this.setState({ z, bantu: false }); } } }; });
+s.resep.forEach((v, i) => { out['resep' + i] = { n: v, ganti: () => { const r = s.resep.slice(); r[i] = (v + 1) % 4; if (!r.some(Boolean)) r[i] = 1; this.setState({ resep: r, z: [0, 0, 0], tahap: 'taruh' }); } }; });
 const isi = (a) => a.filter(Boolean).join(', ') || 'Belum ditanya', AL = { ya: 'Ya', tidak: 'Tidak ada', tt: 'Tidak tahu' };
 out.baris = [
 ['Keluhan', isi([s.pilih >= 0 && KEL[s.pilih], s.tanda && s.tanda.t.toLowerCase()])],
