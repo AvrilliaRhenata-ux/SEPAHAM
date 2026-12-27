@@ -99,7 +99,7 @@
       "Kalau batuk makin nyeri?",
       "Tambah sesak kalau beraktivitas?"
     ] },
-  { "topik": "ringan", "kartu": null,
+  { "topik": "ringan", "kartu": "ringan",
     "kalimat": [
       "Apa yang membuat lebih baik?",
       "Berkurang kalau diapakan?",
@@ -112,7 +112,7 @@
       "Apa yang membuat sakitnya berkurang?",
       "Sudah dicoba apa supaya reda?"
     ] },
-  { "topik": "penyerta", "kartu": null,
+  { "topik": "penyerta", "kartu": "penyerta",
     "kalimat": [
       "Ada keluhan lain?",
       "Selain itu ada yang dirasakan lagi?",
@@ -126,7 +126,7 @@
       "Selain pusing, apa lagi?",
       "Selain itu ada demam atau batuk?"
     ] },
-  { "topik": "pernah", "kartu": null,
+  { "topik": "pernah", "kartu": "pernah",
     "kalimat": [
       "Pernah sakit seperti ini?",
       "Dulu pernah mengalami ini juga?",
@@ -178,7 +178,7 @@
       "Alergi amoksisilin atau penisilin?",
       "Pernah sesak setelah minum obat?"
     ] },
-  { "topik": "obat", "kartu": null,
+  { "topik": "obat", "kartu": "obat_lain",
     "kalimat": [
       "Sedang minum obat?",
       "Sekarang ada obat yang rutin diminum?",
@@ -215,7 +215,7 @@
       "Bapaknya punya kencing manis?",
       "Ada keturunan hipertensi atau diabetes?"
     ] },
-  { "topik": "kerja", "kartu": null,
+  { "topik": "kerja", "kartu": "kerja",
     "kalimat": [
       "Apa pekerjaan Anda?",
       "Kerjanya apa?",
@@ -252,7 +252,7 @@
       "Pernah merokok?",
       "Sejak kapan merokok?"
     ] },
-  { "topik": "pola_hidup", "kartu": null,
+  { "topik": "pola_hidup", "kartu": "hidup",
     "kalimat": [
       "Makan dan tidurnya bagaimana?",
       "Makannya teratur?",
@@ -276,7 +276,7 @@
       "Biaya berobatnya bagaimana?",
       "Ada kesulitan transportasi?"
     ] },
-  { "topik": "hamil", "kartu": null,
+  { "topik": "hamil", "kartu": "hamil",
     "kalimat": [
       "Mungkin sedang hamil?",
       "Lagi hamil?",

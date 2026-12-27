@@ -72,12 +72,58 @@
     ]
   },
   {
+    "id": "ringan",
+    "pertanyaan": "Apa yang meringankan?",
+    "kata_kunci": [
+      "ringan",
+      "meringankan",
+      "memperingan",
+      "reda",
+      "mendingan",
+      "berkurang",
+      "enakan"
+    ]
+  },
+  {
+    "id": "penyerta",
+    "pertanyaan": "Ada keluhan lain?",
+    "kata_kunci": [
+      "lain",
+      "selain",
+      "disertai",
+      "gejala",
+      "mual",
+      "pusing",
+      "sesak"
+    ]
+  },
+  {
+    "id": "pernah",
+    "pertanyaan": "Pernah seperti ini?",
+    "kata_kunci": [
+      "pernah",
+      "sebelumnya",
+      "begini"
+    ]
+  },
+  {
     "id": "alergi",
     "pertanyaan": "Pernah alergi obat?",
     "kata_kunci": [
       "alergi",
       "gatal",
       "bengkak"
+    ]
+  },
+  {
+    "id": "obat_lain",
+    "pertanyaan": "Sedang minum obat?",
+    "kata_kunci": [
+      "obat",
+      "jamu",
+      "konsumsi",
+      "resep",
+      "vitamin"
     ]
   },
   {
@@ -116,6 +162,40 @@
       "biaya",
       "jauh",
       "ongkos"
+    ]
+  },
+  {
+    "id": "kerja",
+    "pertanyaan": "Apa pekerjaan Anda?",
+    "kata_kunci": [
+      "kerja",
+      "pekerjaan",
+      "profesi",
+      "kantor",
+      "sawah",
+      "pabrik"
+    ]
+  },
+  {
+    "id": "hidup",
+    "pertanyaan": "Makan dan tidurnya?",
+    "kata_kunci": [
+      "makannya",
+      "tidurnya",
+      "nafsu",
+      "selera",
+      "begadang",
+      "nyenyak"
+    ]
+  },
+  {
+    "id": "hamil",
+    "pertanyaan": "Mungkin sedang hamil?",
+    "kata_kunci": [
+      "hamil",
+      "haid",
+      "menstruasi",
+      "mengandung"
     ]
   },
   {
